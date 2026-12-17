@@ -92,23 +92,23 @@ describe('Phase 2 — Kernel (clock, ids, errors, envelope)', () => {
     expect(res.body).toEqual({ ok: true, data: { hello: 'world' } });
   });
 
-  it('DomainExceptionFilter maps every DomainError to { ok: false, error }', async () => {
-    const cases: Array<[string, number, string, string]> = [
-      ['/kernel-test/forbidden', 403, 'forbidden', 'nope'],
-      ['/kernel-test/not-found', 404, 'not_found', 'missing'],
-      ['/kernel-test/invalid', 400, 'invalid_request', 'bad'],
-      ['/kernel-test/clarify', 400, 'needs_clarification', 'which one'],
+  it('DomainExceptionFilter maps every DomainError to HTTP 200 + { ok: false, error }', async () => {
+    const cases: Array<[string, string, string]> = [
+      ['/kernel-test/forbidden', 'forbidden', 'nope'],
+      ['/kernel-test/not-found', 'not_found', 'missing'],
+      ['/kernel-test/invalid', 'invalid_request', 'bad'],
+      ['/kernel-test/clarify', 'needs_clarification', 'which one'],
     ];
-    for (const [path, status, code, message] of cases) {
+    for (const [path, code, message] of cases) {
       const res = await request(app.getHttpServer()).get(path);
-      expect(res.status).toBe(status);
+      expect(res.status).toBe(200);
       expect(res.body).toEqual({ ok: false, error: { code, message } });
     }
   });
 
   it('DomainExceptionFilter hides stack traces and internal messages on unknown errors', async () => {
     const res = await request(app.getHttpServer()).get('/kernel-test/crash');
-    expect(res.status).toBe(500);
+    expect(res.status).toBe(200);
     expect(res.body.ok).toBe(false);
     expect(res.body.error.message).not.toContain('sensitive db secret');
   });

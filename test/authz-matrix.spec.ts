@@ -107,7 +107,7 @@ describe('Phase 4 — Authorization Matrix (Choke Point)', () => {
           const res = await request(app.getHttpServer())
             .post(`/tools/${tool}`)
             .send({ caller_id: c.caller_id, role: c.role, args });
-          expect(res.status).toBe(404);
+          expect(res.status).toBe(200);
           expect(res.body.ok).toBe(false);
           expect(res.body.error.code).toBe('not_found');
         }
@@ -117,7 +117,7 @@ describe('Phase 4 — Authorization Matrix (Choke Point)', () => {
         const r1 = await request(app.getHttpServer())
           .post('/tools/get_roadmap')
           .send({ caller_id: c.caller_id, role: c.role, args: { student_id: 'ST999' } });
-        expect(r1.status).toBe(404);
+        expect(r1.status).toBe(200);
         expect(r1.body.error.code).toBe('not_found');
 
         const r2 = await request(app.getHttpServer())
@@ -127,7 +127,7 @@ describe('Phase 4 — Authorization Matrix (Choke Point)', () => {
             role: c.role,
             args: { session_id: 'S999', new_datetime: '2026-12-29T18:00:00+05:30' },
           });
-        expect(r2.status).toBe(404);
+        expect(r2.status).toBe(200);
         expect(r2.body.error.code).toBe('not_found');
       });
     });
@@ -137,13 +137,13 @@ describe('Phase 4 — Authorization Matrix (Choke Point)', () => {
     const r1 = await request(app.getHttpServer())
       .post('/tools/list_students')
       .send({ caller_id: 'P001', role: 'teen', args: {} });
-    expect(r1.status).toBe(404);
+    expect(r1.status).toBe(200);
     expect(r1.body.error.code).toBe('not_found');
 
     const r2 = await request(app.getHttpServer())
       .post('/tools/list_students')
       .send({ caller_id: 'ST001', role: 'coach', args: {} });
-    expect(r2.status).toBe(404);
+    expect(r2.status).toBe(200);
     expect(r2.body.error.code).toBe('not_found');
   });
 });

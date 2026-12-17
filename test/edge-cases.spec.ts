@@ -31,7 +31,7 @@ describe('Phase F3.2 — Comprehensive Edge-Case Catalog', () => {
       const res = await request(app.getHttpServer())
         .post('/tools/get_roadmap')
         .send({ caller_id: 'C01', role: 'coach', args: { student_id: 'ST003' } });
-      expect(res.status).toBe(404);
+      expect(res.status).toBe(200);
       expect(res.body.error.code).toBe('not_found');
     });
 
@@ -47,7 +47,7 @@ describe('Phase F3.2 — Comprehensive Edge-Case Catalog', () => {
       const denied = await request(app.getHttpServer())
         .post('/tools/get_roadmap')
         .send({ caller_id: 'P004', role: 'parent', args: { student_id: 'ST001' } });
-      expect(denied.status).toBe(404);
+      expect(denied.status).toBe(200);
       expect(denied.body.error.code).toBe('not_found');
     });
 
@@ -55,7 +55,7 @@ describe('Phase F3.2 — Comprehensive Edge-Case Catalog', () => {
       const res = await request(app.getHttpServer())
         .post('/tools/get_progress')
         .send({ caller_id: 'ST005', role: 'teen', args: { student_id: 'ST006' } });
-      expect(res.status).toBe(404);
+      expect(res.status).toBe(200);
       expect(res.body.error.code).toBe('not_found');
     });
 
@@ -83,7 +83,7 @@ describe('Phase F3.2 — Comprehensive Edge-Case Catalog', () => {
           role: 'teen',
           args: { session_id: 'S001', new_datetime: '2026-12-21T10:00:00+05:30' },
         });
-      expect(atNow.status).toBe(400);
+      expect(atNow.status).toBe(200);
       expect(atNow.body.error.code).toBe('invalid_request');
 
       const completed = await request(app.getHttpServer())
@@ -93,7 +93,7 @@ describe('Phase F3.2 — Comprehensive Edge-Case Catalog', () => {
           role: 'teen',
           args: { session_id: 'S008', new_datetime: '2026-12-28T17:30:00+05:30' },
         });
-      expect(completed.status).toBe(400);
+      expect(completed.status).toBe(200);
       expect(completed.body.error.code).toBe('invalid_request');
 
       expect(readFileSync(logPath, 'utf8')).toBe('');
@@ -107,7 +107,7 @@ describe('Phase F3.2 — Comprehensive Edge-Case Catalog', () => {
           role: 'teen',
           args: { session_id: 'S057', new_datetime: '2026-12-29T18:00:00+05:30' },
         });
-      expect(res.status).toBe(400);
+      expect(res.status).toBe(200);
       expect(res.body.error.code).toBe('invalid_request');
       expect(readFileSync(logPath, 'utf8')).toBe('');
     });
@@ -147,7 +147,7 @@ describe('Phase F3.2 — Comprehensive Edge-Case Catalog', () => {
           role: 'parent',
           args: { student_id: 'ST012', from: '2026-02-30' },
         });
-      expect(badDate.status).toBe(400);
+      expect(badDate.status).toBe(200);
       expect(badDate.body.error.code).toBe('invalid_request');
     });
   });
@@ -239,31 +239,31 @@ describe('Phase F3.2 — Comprehensive Edge-Case Catalog', () => {
         .post('/tools/list_students')
         .set('Content-Type', 'application/json')
         .send('{bad json');
-      expect(badJson.status).toBe(400);
+      expect(badJson.status).toBe(200);
       expect(badJson.body.error.code).toBe('invalid_request');
 
       const missingCaller = await request(app.getHttpServer())
         .post('/tools/list_students')
         .send({ role: 'parent', args: {} });
-      expect(missingCaller.status).toBe(400);
+      expect(missingCaller.status).toBe(200);
       expect(missingCaller.body.error.code).toBe('invalid_request');
 
       const missingRole = await request(app.getHttpServer())
         .post('/tools/list_students')
         .send({ caller_id: 'P001', args: {} });
-      expect(missingRole.status).toBe(400);
+      expect(missingRole.status).toBe(200);
       expect(missingRole.body.error.code).toBe('invalid_request');
 
       const extraEnvelope = await request(app.getHttpServer())
         .post('/tools/list_students')
         .send({ caller_id: 'P001', role: 'parent', args: {}, extra: 1 });
-      expect(extraEnvelope.status).toBe(400);
+      expect(extraEnvelope.status).toBe(200);
       expect(extraEnvelope.body.error.code).toBe('invalid_request');
 
       const wrongArgType = await request(app.getHttpServer())
         .post('/tools/get_roadmap')
         .send({ caller_id: 'P001', role: 'parent', args: { student_id: 123 } });
-      expect(wrongArgType.status).toBe(400);
+      expect(wrongArgType.status).toBe(200);
       expect(wrongArgType.body.error.code).toBe('invalid_request');
 
       const omittedArgs = await request(app.getHttpServer())

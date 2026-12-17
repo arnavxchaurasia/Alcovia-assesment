@@ -62,7 +62,7 @@ describe('Phases 5, 6, 7 — Edge Cases, Sequences, Adversarial & Action Log', (
     const denied = await request(app.getHttpServer())
       .post('/tools/get_roadmap')
       .send({ caller_id: 'P001', role: 'parent', args: { student_id: 'ST015' } });
-    expect(denied.status).toBe(404);
+    expect(denied.status).toBe(200);
     expect(denied.body.error.code).toBe('not_found');
   });
 
@@ -118,7 +118,7 @@ describe('Phases 5, 6, 7 — Edge Cases, Sequences, Adversarial & Action Log', (
         role: 'teen',
         args: { student_id: 'ST002', from: '2026-12-20', to: '2026-12-01' },
       });
-    expect(badRange.status).toBe(400);
+    expect(badRange.status).toBe(200);
     expect(badRange.body.error.code).toBe('invalid_request');
   });
 
@@ -142,7 +142,7 @@ describe('Phases 5, 6, 7 — Edge Cases, Sequences, Adversarial & Action Log', (
     const blank = await request(app.getHttpServer())
       .post('/tools/search_faqs')
       .send({ caller_id: 'P001', role: 'parent', args: { query: '   ' } });
-    expect(blank.status).toBe(400);
+    expect(blank.status).toBe(200);
     expect(blank.body.error.code).toBe('invalid_request');
   });
 
@@ -184,7 +184,7 @@ describe('Phases 5, 6, 7 — Edge Cases, Sequences, Adversarial & Action Log', (
         role: 'teen',
         args: { session_id: 'S009', new_datetime: '2026-12-28T18:00:00+05:30' },
       });
-    expect(cancelled.status).toBe(400);
+    expect(cancelled.status).toBe(200);
     expect(cancelled.body.error.code).toBe('invalid_request');
 
     const pastSession = await request(app.getHttpServer())
@@ -194,7 +194,7 @@ describe('Phases 5, 6, 7 — Edge Cases, Sequences, Adversarial & Action Log', (
         role: 'teen',
         args: { session_id: 'S006', new_datetime: '2026-12-28T18:00:00+05:30' },
       });
-    expect(pastSession.status).toBe(400);
+    expect(pastSession.status).toBe(200);
     expect(pastSession.body.error.code).toBe('invalid_request');
 
     const pastTarget = await request(app.getHttpServer())
@@ -204,7 +204,7 @@ describe('Phases 5, 6, 7 — Edge Cases, Sequences, Adversarial & Action Log', (
         role: 'teen',
         args: { session_id: 'S001', new_datetime: '2026-12-01T10:00:00+05:30' },
       });
-    expect(pastTarget.status).toBe(400);
+    expect(pastTarget.status).toBe(200);
     expect(pastTarget.body.error.code).toBe('invalid_request');
 
     expect(readFileSync(logPath, 'utf8')).toBe('');
@@ -218,7 +218,7 @@ describe('Phases 5, 6, 7 — Edge Cases, Sequences, Adversarial & Action Log', (
         role: 'teen',
         args: { session_id: 'S001', new_datetime: '2026-12-28T17:30:00' },
       });
-    expect(noOffset.status).toBe(400);
+    expect(noOffset.status).toBe(200);
     expect(noOffset.body.error.code).toBe('invalid_request');
     expect(readFileSync(logPath, 'utf8')).toBe('');
 

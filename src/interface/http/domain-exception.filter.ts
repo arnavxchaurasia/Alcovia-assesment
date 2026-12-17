@@ -17,7 +17,7 @@ export class DomainExceptionFilter implements ExceptionFilter {
     const reply = ctx.getResponse<FastifyReply>();
 
     if (exception instanceof DomainError) {
-      void reply.status(exception.httpStatus).send({
+      void reply.status(200).send({
         ok: false,
         error: {
           code: exception.code,
@@ -29,11 +29,23 @@ export class DomainExceptionFilter implements ExceptionFilter {
 
     if (exception instanceof HttpException) {
       const status = exception.getStatus();
-      const code = status === 404 ? 'not_found' : status === 403 ? 'forbidden' : 'invalid_request';
-      void reply.status(status).send({
+      // Preserve transport-level statuses outside the tool contract (413 payload too large, 404 unmatched route)
+      if (status === 413 || status === 404) {
+        void reply.status(status).send({
+          ok: false,
+          error: {
+            code: status === 404 ? 'not_found' : 'invalid_request',
+            message: exception.message,
+          },
+        });
+        return;
+      }
+
+      // Malformed JSON (400) and Throttler (429) return HTTP 200 with envelope error
+      void reply.status(200).send({
         ok: false,
         error: {
-          code,
+          code: 'invalid_request',
           message: exception.message,
         },
       });
@@ -45,8 +57,7 @@ export class DomainExceptionFilter implements ExceptionFilter {
       exception instanceof Error ? exception.stack : String(exception),
     );
 
-    // Unexpected internal errors and HTTP 429s map to invalid_request (spec allows only 4 error codes)
-    void reply.status(500).send({
+    void reply.status(200).send({
       ok: false,
       error: {
         code: 'invalid_request',

@@ -98,11 +98,11 @@ describe('Phase 3 — Tool Registry, GET /tools, POST /reset', () => {
     }
   });
 
-  it('POST /tools/unknown_tool returns not_found', async () => {
+  it('POST /tools/unknown_tool returns HTTP 200 with not_found', async () => {
     const res = await request(app.getHttpServer())
       .post('/tools/nonexistent_tool')
       .send({ caller_id: 'P001', role: 'parent', args: {} });
-    expect(res.status).toBe(404);
+    expect(res.status).toBe(200);
     expect(res.body).toEqual({
       ok: false,
       error: { code: 'not_found', message: 'Unknown tool "nonexistent_tool".' },
@@ -113,14 +113,14 @@ describe('Phase 3 — Tool Registry, GET /tools, POST /reset', () => {
     const badEnvelope = await request(app.getHttpServer())
       .post('/tools/list_students')
       .send({ caller_id: '', role: 'admin', args: {} });
-    expect(badEnvelope.status).toBe(400);
+    expect(badEnvelope.status).toBe(200);
     expect(badEnvelope.body.ok).toBe(false);
     expect(badEnvelope.body.error.code).toBe('invalid_request');
 
     const extraArg = await request(app.getHttpServer())
       .post('/tools/list_students')
       .send({ caller_id: 'P001', role: 'parent', args: { hack: true } });
-    expect(extraArg.status).toBe(400);
+    expect(extraArg.status).toBe(200);
     expect(extraArg.body.ok).toBe(false);
     expect(extraArg.body.error.code).toBe('invalid_request');
   });
