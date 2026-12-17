@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { NotFoundError } from '../../domain/errors/domain-errors.js';
 import { defineTool } from './tool.types.js';
 
 const EscalateToCoachArgsSchema = z
@@ -32,10 +31,8 @@ export const escalateToCoachTool = defineTool({
     resolveStudentId: (_ctx, args) => args.student_id,
   },
   handler: async (ctx, args) => {
-    const student = ctx.repos.students.findById(args.student_id);
-    if (!student) {
-      throw new NotFoundError(`Student ${args.student_id.toUpperCase()} was not found.`);
-    }
+    // Dispatch guarantees student presence & access via assertCanAccess
+    const student = ctx.repos.students.findById(ctx.resolvedStudentId!)!;
 
     return ctx.actionLog.runExclusive(() => {
       const taskId = ctx.ids.nextTaskId();

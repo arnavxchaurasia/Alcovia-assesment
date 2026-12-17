@@ -125,7 +125,7 @@ export class ToolRegistry implements OnModuleInit {
 
     if (tool.requiredAccess.kind === 'student_scoped') {
       const targetStudentId = tool.requiredAccess.resolveStudentId(ctx, parsed.data);
-      this.authz.assertCanAccess(caller, targetStudentId);
+      ctx.resolvedStudentId = this.authz.assertCanAccess(caller, targetStudentId);
     }
 
     return tool.handler(ctx, parsed.data);

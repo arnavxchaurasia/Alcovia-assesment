@@ -17,6 +17,7 @@ import type { AuthorizationService } from '../authz/authorization.service.js';
 
 export interface ToolContext {
   caller: Caller;
+  resolvedStudentId?: string;
   clock: Clock;
   ids: IdGenerator;
   authz: AuthorizationService;
