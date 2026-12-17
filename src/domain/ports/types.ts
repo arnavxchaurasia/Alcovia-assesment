@@ -61,7 +61,6 @@ export interface Session {
   status: string;
   internal_note?: string | null;
   summary_for_family?: string | null;
-  summary?: string | null;
 }
 
 export interface ProgressEntry {

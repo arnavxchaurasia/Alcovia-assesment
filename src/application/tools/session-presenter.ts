@@ -16,9 +16,7 @@ export function presentSession(session: Session, role: Role): PresentedSession {
   const familySummary =
     session.summary_for_family && session.summary_for_family.length > 0
       ? session.summary_for_family
-      : session.summary && session.summary.length > 0
-        ? session.summary
-        : null;
+      : null;
 
   const base: PresentedSession = {
     session_id: session.session_id,

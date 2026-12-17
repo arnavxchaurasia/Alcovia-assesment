@@ -45,6 +45,7 @@ export class DomainExceptionFilter implements ExceptionFilter {
       exception instanceof Error ? exception.stack : String(exception),
     );
 
+    // Unexpected internal errors and HTTP 429s map to invalid_request (spec allows only 4 error codes)
     void reply.status(500).send({
       ok: false,
       error: {

@@ -55,6 +55,7 @@ import { ToolsController } from './interface/http/tools.controller.js';
           paths: [
             'req.body.args.text',
             'req.body.args.summary',
+            'req.body.args.reason',
             'req.body.args.name',
             'req.body.args.query',
             'req.headers.authorization',
