@@ -24,7 +24,7 @@ export function normalizeDateString(raw: string): string {
 }
 
 export function hasExplicitOffset(raw: string): boolean {
-  return /(?:Z|[+-]\d{2}:\d{2})$/.test(raw.trim());
+  return /(?:Z|[+-]\d{2}(?::?\d{2})?)$/.test(raw.trim());
 }
 
 export function parseTimestampMs(raw: string): number | null {

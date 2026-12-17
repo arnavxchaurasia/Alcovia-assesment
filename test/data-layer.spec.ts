@@ -1,6 +1,7 @@
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { loadDataset } from '../src/infrastructure/data/loader.js';
+import { hasExplicitOffset } from '../src/infrastructure/data/normalizer.js';
 import { buildIndex } from '../src/infrastructure/data/indexer.js';
 import { SnapshotStore } from '../src/infrastructure/data/snapshot.js';
 import {
@@ -74,5 +75,13 @@ describe('Phase 1 — Data layer', () => {
     expect(sessionRepo.findById('S005')?.start).toBe(originalStart);
     expect(studentRepo.findById('st001')?.student_id).toBe('ST001');
     expect(progressRepo.findByStudentId('ST015')).toEqual([]);
+  });
+
+  it('hasExplicitOffset accepts Z, +05:30, +0530, and +05 and rejects offset-less timestamps', () => {
+    expect(hasExplicitOffset('2026-12-28T17:30:00Z')).toBe(true);
+    expect(hasExplicitOffset('2026-12-28T17:30:00+05:30')).toBe(true);
+    expect(hasExplicitOffset('2026-12-28T17:30:00+0530')).toBe(true);
+    expect(hasExplicitOffset('2026-12-28T17:30:00+05')).toBe(true);
+    expect(hasExplicitOffset('2026-12-28T17:30:00')).toBe(false);
   });
 });

@@ -233,6 +233,17 @@ describe('Phases 5, 6, 7 — Edge Cases, Sequences, Adversarial & Action Log', (
     expect(utcFuture.status).toBe(200);
     expect(utcFuture.body.ok).toBe(true);
     expect(utcFuture.body.data.session.start).toBe('2026-12-28T12:00:00Z');
+
+    const compactOffset = await request(app.getHttpServer())
+      .post('/tools/reschedule_session')
+      .send({
+        caller_id: 'ST001',
+        role: 'teen',
+        args: { session_id: 'S001', new_datetime: '2026-12-28T17:30:00+0530' },
+      });
+    expect(compactOffset.status).toBe(200);
+    expect(compactOffset.body.ok).toBe(true);
+    expect(compactOffset.body.data.session.start).toBe('2026-12-28T17:30:00+0530');
   });
 
   it('handles concurrent actions cleanly behind the mutex', async () => {
