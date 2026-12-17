@@ -1,6 +1,7 @@
 /** @type {import('@stryker-mutator/api/core').PartialStrykerOptions} */
 export default {
   packageManager: 'pnpm',
+  plugins: ['@stryker-mutator/vitest-runner'],
   reporters: ['clear-text', 'progress'],
   testRunner: 'vitest',
   coverageAnalysis: 'perTest',
