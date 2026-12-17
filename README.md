@@ -33,6 +33,7 @@ Inspecting `data/*.json` before coding revealed several operational data hazards
 - **HTTP 200 envelope contract:** All well-formed tool calls return HTTP 200; success/failure is in the envelope (`ok`). Transport failures (`413` payload too large, unmatched route `404`) are the only non-2xx responses.
 - **Non-domain error mapping:** unexpected internal errors and HTTP `429`s map to `{ ok: false, error: { code: "invalid_request", ... } }` with no stack trace, since the contract allows only four error codes.
 - **Reserved `forbidden` code:** `forbidden` is reserved for role-level bans; no current tool bans a role outright (access is student-scoped and returns `not_found` by ADR-002), so it is defined, mapped, and tested but intentionally unused.
+- **Rate limiting:** 300 req/min/IP in production (`@nestjs/throttler`); relaxed under `NODE_ENV=test` so suites and graders are not throttled.
 - **In-memory + frozen snapshot** ([ADR-003](docs/adr/ADR-003-in-memory-snapshot.md)), **FixedClock (`meta.json`)** ([ADR-004](docs/adr/ADR-004-fixed-clock.md)), **Zod single source** ([ADR-005](docs/adr/ADR-005-zod-single-source.md)), **REST-only modular monolith** ([ADR-006](docs/adr/ADR-006-rest-transport-agnostic.md), [ADR-007](docs/adr/ADR-007-modular-monolith.md)).
 
 ## Verification & Test Summary

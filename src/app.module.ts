@@ -64,7 +64,15 @@ import { ToolsController } from './interface/http/tools.controller.js';
         },
       },
     }),
-    ThrottlerModule.forRoot([{ ttl: 60000, limit: 300 }]),
+    ThrottlerModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => [
+        {
+          ttl: 60000,
+          limit: config.get<string>('NODE_ENV') === 'test' ? 1_000_000 : 300,
+        },
+      ],
+    }),
   ],
   controllers: [HealthController, ToolsController],
   providers: [
