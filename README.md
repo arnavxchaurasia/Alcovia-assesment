@@ -26,7 +26,7 @@ pnpm lint          # oxlint: 0 warnings, 0 errors
 pnpm typecheck     # tsc --noEmit (strict, noUncheckedIndexedAccess, exactOptionalPropertyTypes)
 pnpm test          # 13 suites, 73 tests
 pnpm test:e2e      # black-box HTTP E2E against built dist/main.js
-pnpm test:mutation # Stryker: 85.46% total (88.09% covered) across 571 mutants; authorization.service.ts 100.00%
+pnpm test:mutation # Stryker: 84.76% total (87.36% covered) across 571 mutants; authorization.service.ts 100.00%
 ```
 
 ## What I Found in the Data

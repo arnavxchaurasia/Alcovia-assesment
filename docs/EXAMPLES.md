@@ -37,7 +37,7 @@ curl -s -X POST http://127.0.0.1:3000/tools/reschedule_session \
 curl -s -X POST http://127.0.0.1:3000/tools/list_sessions \
   -H "Content-Type: application/json" \
   -d '{"caller_id":"P014","role":"parent","args":{"student_id":"ST014","status":"upcoming"}}'
-# {"ok":true,"data":{"sessions":[{"session_id":"S005",...,"start":"2026-12-28T17:30:00+05:30",...},...]}}
+# {"ok":true,"data":{"sessions":[{"session_id":"S067",...},{"session_id":"S005",...,"start":"2026-12-28T17:30:00+05:30",...}]}}
 
 curl -s -X POST http://127.0.0.1:3000/reset
 # {"ok":true}
