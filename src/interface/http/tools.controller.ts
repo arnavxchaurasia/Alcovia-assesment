@@ -6,7 +6,6 @@ import {
   Inject,
   Param,
   Post,
-  UseFilters,
   UseInterceptors,
 } from '@nestjs/common';
 import { ToolRegistry, type ToolSchemaDescriptor } from '../../application/tools/tool-registry.js';
@@ -14,12 +13,10 @@ import { InvalidRequestError } from '../../domain/errors/domain-errors.js';
 import { ID_GENERATOR_PORT, type IdGenerator } from '../../domain/ports/id-generator.port.js';
 import { SnapshotStore } from '../../infrastructure/data/snapshot.js';
 import { ActionLogService } from '../../infrastructure/log/action-log.service.js';
-import { DomainExceptionFilter } from './domain-exception.filter.js';
 import { ToolCallEnvelopeSchema } from './envelope.dto.js';
 import { EnvelopeInterceptor } from './envelope.interceptor.js';
 
 @Controller()
-@UseFilters(DomainExceptionFilter)
 export class ToolsController {
   constructor(
     @Inject(ToolRegistry) private readonly registry: ToolRegistry,
