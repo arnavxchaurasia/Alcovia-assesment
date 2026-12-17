@@ -3,7 +3,10 @@ import { join } from 'node:path';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { getProgressTool } from '../src/application/tools/get-progress.tool.js';
 import { listSessionsTool } from '../src/application/tools/list-sessions.tool.js';
+import { searchFaqsTool } from '../src/application/tools/search-faqs.tool.js';
+import { presentSession } from '../src/application/tools/session-presenter.js';
 import type { ToolContext } from '../src/application/tools/tool.types.js';
 import { FixedClock } from '../src/infrastructure/clock/fixed-clock.js';
 import { createApp } from '../src/main.js';
@@ -202,6 +205,82 @@ describe('Phase F3.2 — Comprehensive Edge-Case Catalog', () => {
       ).toBe(false);
     });
 
+    it('ranks question-match above answer-only match, handles mixed case, deduplicates equal updated_at deterministically, and enforces ceil(tokens/2) threshold', () => {
+      const ctx = {
+        caller: { id: 'ST001', role: 'teen' as const },
+        authz: { canSeeInternalFaqs: () => false },
+        repos: {
+          faqs: {
+            findAll: () => [
+              {
+                faq_id: 'F-TIE-1',
+                question: 'Duplicate policy question',
+                answer: 'First version',
+                category: 'general',
+                updated_at: '2026-05-01',
+                audience: 'all',
+              },
+              {
+                faq_id: 'F-TIE-2',
+                question: 'Duplicate policy question',
+                answer: 'Second version',
+                category: 'general',
+                updated_at: '2026-05-01',
+                audience: 'all',
+              },
+              {
+                faq_id: 'F-ANS',
+                question: 'General guidance',
+                answer: 'Includes mentorship schedule details',
+                category: 'general',
+                updated_at: '2026-06-01',
+                audience: 'all',
+              },
+              {
+                faq_id: 'F-Q',
+                question: 'Mentorship schedule overview',
+                answer: 'See app',
+                category: 'general',
+                updated_at: '2026-06-01',
+                audience: 'all',
+              },
+              {
+                faq_id: 'F-BOUND',
+                question: 'Alpha beta gamma',
+                answer: 'Delta',
+                category: 'general',
+                updated_at: '2026-06-01',
+                audience: 'all',
+              },
+            ],
+          },
+        },
+      } as unknown as ToolContext;
+
+      // Equal updated_at tie-break keeps the first-seen entry deterministically
+      const tieRes = searchFaqsTool.handler(ctx, { query: 'Duplicate policy' }) as {
+        results: Array<{ faq_id: string }>;
+      };
+      expect(tieRes.results.map((r) => r.faq_id)).toEqual(['F-TIE-1']);
+
+      // Question match (weight 3) ranks strictly above answer-only match (weight 1), with mixed case
+      const rankRes = searchFaqsTool.handler(ctx, { query: 'mEnToRsHiP sChEdUlE' }) as {
+        results: Array<{ faq_id: string }>;
+      };
+      expect(rankRes.results.map((r) => r.faq_id)).toEqual(['F-Q', 'F-ANS']);
+
+      // 3 content tokens -> ceil(3/2) = 2 required: 2 matches pass, 1 match fails
+      const twoOfThree = searchFaqsTool.handler(ctx, { query: 'alpha beta omega' }) as {
+        results: Array<{ faq_id: string }>;
+      };
+      expect(twoOfThree.results.map((r) => r.faq_id)).toEqual(['F-BOUND']);
+
+      const oneOfThree = searchFaqsTool.handler(ctx, { query: 'alpha zeta omega' }) as {
+        results: Array<{ faq_id: string }>;
+      };
+      expect(oneOfThree.results).toEqual([]);
+    });
+
     it('returns needs_clarification for blank or punctuation-only queries', async () => {
       for (const query of ['   ', '???']) {
         const res = await request(app.getHttpServer())
@@ -297,6 +376,91 @@ describe('Phase F3.2 — Comprehensive Edge-Case Catalog', () => {
       expect(pastIds.has('S009')).toBe(true);
       expect(new Set([...upIds, ...pastIds])).toEqual(allIds);
       expect([...upIds].filter((id) => pastIds.has(id))).toEqual([]);
+    });
+
+    it('sorts out-of-order sessions and progress entries strictly earliest-first', () => {
+      const nowIso = '2026-12-21T10:00:00+05:30';
+      const ctx = {
+        caller: { id: 'ST001', role: 'teen' as const },
+        clock: new FixedClock(nowIso),
+        repos: {
+          sessions: {
+            findById: () => undefined,
+            findByStudentId: () => [
+              {
+                session_id: 'S-LATE',
+                student_id: 'ST001',
+                type: 'mentor_1on1',
+                mentor_name: 'M',
+                start: '2026-12-29T10:00:00+05:30',
+                duration_min: 45,
+                status: 'scheduled',
+                summary_for_family: null,
+              },
+              {
+                session_id: 'S-EARLY',
+                student_id: 'ST001',
+                type: 'mentor_1on1',
+                mentor_name: 'M',
+                start: '2026-12-25T10:00:00+05:30',
+                duration_min: 45,
+                status: 'scheduled',
+                summary_for_family: null,
+              },
+              {
+                session_id: 'S-MID',
+                student_id: 'ST001',
+                type: 'mentor_1on1',
+                mentor_name: 'M',
+                start: '2026-12-27T10:00:00+05:30',
+                duration_min: 45,
+                status: 'scheduled',
+                summary_for_family: null,
+              },
+            ],
+            updateStart: () => undefined,
+          },
+          progress: {
+            findByStudentId: () => [
+              { log_id: 'L-LATE', student_id: 'ST001', date: '2026-12-15', text: 'c', logged_by: 'C01' },
+              { log_id: 'L-EARLY', student_id: 'ST001', date: '2026-11-05', text: 'a', logged_by: 'C01' },
+              { log_id: 'L-MID', student_id: 'ST001', date: '2026-12-01', text: 'b', logged_by: 'C01' },
+            ],
+          },
+        },
+      } as unknown as ToolContext;
+
+      const sessOut = listSessionsTool.handler(ctx, { student_id: 'ST001' }) as {
+        sessions: Array<{ session_id: string }>;
+      };
+      expect(sessOut.sessions.map((s) => s.session_id)).toEqual(['S-EARLY', 'S-MID', 'S-LATE']);
+
+      const progOut = getProgressTool.handler(ctx, { student_id: 'ST001' }) as {
+        entries: Array<{ log_id: string }>;
+      };
+      expect(progOut.entries.map((e) => e.log_id)).toEqual(['L-EARLY', 'L-MID', 'L-LATE']);
+    });
+
+    it('presentSession maps empty summary_for_family to null and omits empty internal_note even for coach', () => {
+      const emptySession = {
+        session_id: 'S-EMPTY',
+        student_id: 'ST001',
+        type: 'mentor_1on1',
+        mentor_name: 'M',
+        start: '2026-12-25T10:00:00+05:30',
+        duration_min: 45,
+        status: 'scheduled',
+        summary_for_family: '',
+        internal_note: '',
+      };
+
+      const coachView = presentSession(emptySession, 'coach');
+      expect(coachView.summary).toBeNull();
+      expect('internal_note' in coachView).toBe(false);
+
+      const teenView = presentSession(emptySession, 'teen');
+      expect(teenView.summary).toBeNull();
+      expect('internal_note' in teenView).toBe(false);
     });
   });
 

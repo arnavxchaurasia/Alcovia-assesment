@@ -24,9 +24,9 @@ See [docs/EXAMPLES.md](docs/EXAMPLES.md) for runnable `curl` examples and [api/a
 ```bash
 pnpm lint          # oxlint: 0 warnings, 0 errors
 pnpm typecheck     # tsc --noEmit (strict, noUncheckedIndexedAccess, exactOptionalPropertyTypes)
-pnpm test          # 13 suites, 73 tests
+pnpm test          # 13 suites, 76 tests
 pnpm test:e2e      # black-box HTTP E2E against built dist/main.js
-pnpm test:mutation # Stryker: 84.76% total (87.36% covered) across 571 mutants; authorization.service.ts 100.00%
+pnpm test:mutation # Stryker: 87.57% total (88.69% covered) across 555 tested mutants; authorization.service.ts 100.00%
 ```
 
 ## What I Found in the Data

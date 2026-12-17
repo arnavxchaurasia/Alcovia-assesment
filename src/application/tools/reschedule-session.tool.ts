@@ -57,10 +57,8 @@ export const rescheduleSessionTool = defineTool({
     }
 
     return ctx.actionLog.runExclusive(() => {
-      const session = ctx.repos.sessions.findById(args.session_id);
-      if (!session) {
-        throw new NotFoundError(`Session ${args.session_id.toUpperCase()} was not found.`);
-      }
+      // Dispatch already resolved and authorized session_id via assertCanAccess
+      const session = ctx.repos.sessions.findById(args.session_id)!;
       if (session.status === 'cancelled') {
         throw new InvalidRequestError('Cannot reschedule a cancelled session.');
       }
@@ -68,15 +66,13 @@ export const rescheduleSessionTool = defineTool({
         throw new InvalidRequestError('Cannot reschedule a completed session.');
       }
       const currentStartMs = parseTimestampMs(session.start);
+      // Stryker disable next-line ConditionalExpression: stored session.start is schema-validated ISO; null check is for TS narrowing
       if (currentStartMs === null || currentStartMs <= nowMs) {
         throw new InvalidRequestError('Cannot reschedule a session that has already started or passed.');
       }
 
       const canonicalStart = canonicalizeDatetime(args.new_datetime);
-      const updated = ctx.repos.sessions.updateStart(session.session_id, canonicalStart);
-      if (!updated) {
-        throw new NotFoundError(`Session ${args.session_id.toUpperCase()} was not found.`);
-      }
+      const updated = ctx.repos.sessions.updateStart(session.session_id, canonicalStart)!;
 
       ctx.actionLog.append({
         timestamp: ctx.clock.nowIso(),

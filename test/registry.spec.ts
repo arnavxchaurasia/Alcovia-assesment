@@ -72,6 +72,36 @@ describe('Phase 3 — Tool Registry, GET /tools, POST /reset', () => {
           new InMemoryActionRepository(store),
         ),
     ).toThrow(/Invariant I1/);
+
+    const validTool: ToolDefinition = {
+      name: 'ok_tool',
+      description: 'valid tool',
+      argsSchema: z.object({}).strict(),
+      requiredAccess: { kind: 'authenticated' },
+      handler: () => ({}),
+    };
+    const registry = new ToolRegistry(
+      [validTool],
+      new FixedClock(store.getActive().meta.now),
+      new SequentialIdGenerator(),
+      authz,
+      new ActionLogService(),
+      students,
+      parents,
+      coaches,
+      new InMemoryRoadmapRepository(store),
+      new InMemorySessionRepository(store),
+      new InMemoryProgressRepository(store),
+      new InMemoryFaqRepository(store),
+      new InMemoryActionRepository(store),
+    );
+    expect(() => registry.register(validTool)).toThrow(/Duplicate tool/);
+    expect(() => registry.register(badTool)).toThrow(/Invariant I1/);
+
+    // Simulate a tool missing requiredAccess bypassing register() before onModuleInit()
+    const internalMap = (registry as unknown as { tools: Map<string, ToolDefinition> }).tools;
+    internalMap.set('sneaky', badTool);
+    expect(() => registry.onModuleInit()).toThrow(/Invariant I1/);
   });
 
   it('GET /tools returns all 8 tools with descriptions and JSON schemas', async () => {
