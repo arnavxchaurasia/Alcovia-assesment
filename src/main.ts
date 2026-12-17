@@ -4,6 +4,7 @@ import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fa
 import helmet from '@fastify/helmet';
 import { Logger } from 'nestjs-pino';
 import { AppModule } from './app.module.js';
+import { DomainExceptionFilter } from './interface/http/domain-exception.filter.js';
 
 export async function createApp(): Promise<NestFastifyApplication> {
   const adapter = new FastifyAdapter({
@@ -15,6 +16,7 @@ export async function createApp(): Promise<NestFastifyApplication> {
   });
 
   app.useLogger(app.get(Logger));
+  app.useGlobalFilters(new DomainExceptionFilter());
   await app.register(helmet);
 
   return app;
