@@ -96,7 +96,9 @@ export function loadDataset(dataDir: string): LoadedDataset {
     mentor_name: normalizeText(sess.mentor_name),
     start: normalizeText(sess.start),
     status: normalizeText(sess.status).toLowerCase(),
-    summary: sess.summary == null ? null : normalizeText(sess.summary),
+    internal_note: sess.internal_note == null ? null : normalizeText(sess.internal_note),
+    summary_for_family:
+      sess.summary_for_family == null ? null : normalizeText(sess.summary_for_family),
   }));
 
   const progressLogs: ProgressEntry[] = progressRaw.map((entry) => ({

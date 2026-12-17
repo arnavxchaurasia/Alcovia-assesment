@@ -54,11 +54,14 @@ export interface Session {
   session_id: string;
   student_id: string;
   type: string;
+  mentor_id?: string;
   mentor_name: string;
   start: string;
   duration_min: number;
   status: string;
-  summary: string | null;
+  internal_note?: string | null;
+  summary_for_family?: string | null;
+  summary?: string | null;
 }
 
 export interface ProgressEntry {
