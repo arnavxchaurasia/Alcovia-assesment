@@ -54,7 +54,7 @@ export interface Session {
   session_id: string;
   student_id: string;
   type: string;
-  mentor_id?: string;
+  mentor_id?: string | undefined;
   mentor_name: string;
   start: string;
   duration_min: number;

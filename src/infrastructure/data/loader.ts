@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { ZodError, type ZodTypeAny, type z } from 'zod';
 import type {
   Coach,
   FaqEntry,
@@ -10,6 +11,16 @@ import type {
   Session,
   Student,
 } from '../../domain/ports/types.js';
+import {
+  CoachesFileSchema,
+  FaqsFileSchema,
+  MetaSchema,
+  ParentsFileSchema,
+  ProgressLogsFileSchema,
+  RoadmapsFileSchema,
+  SessionsFileSchema,
+  StudentsFileSchema,
+} from './dataset.schema.js';
 import { normalizeDateString, normalizeId, normalizeText } from './normalizer.js';
 
 export interface LoadedDataset {
@@ -23,21 +34,37 @@ export interface LoadedDataset {
   faqs: FaqEntry[];
 }
 
-function readJsonFile<T>(dataDir: string, filename: string): T {
+function readJsonFile<TSchema extends ZodTypeAny>(
+  dataDir: string,
+  filename: string,
+  schema: TSchema,
+): z.infer<TSchema> {
   const fullPath = join(dataDir, filename);
   const raw = readFileSync(fullPath, 'utf8');
-  return JSON.parse(raw) as T;
+  const parsed: unknown = JSON.parse(raw);
+  try {
+    return schema.parse(parsed);
+  } catch (err) {
+    if (err instanceof ZodError) {
+      const issue = err.issues[0];
+      const fieldPath = issue?.path.join('.') || '<root>';
+      throw new Error(
+        `Invalid data file "${filename}" at "${fieldPath}": ${issue?.message ?? 'schema mismatch'}`,
+      );
+    }
+    throw err;
+  }
 }
 
 export function loadDataset(dataDir: string): LoadedDataset {
-  const metaRaw = readJsonFile<MetaData>(dataDir, 'meta.json');
-  const studentsRaw = readJsonFile<Student[]>(dataDir, 'students.json');
-  const parentsRaw = readJsonFile<Parent[]>(dataDir, 'parents.json');
-  const coachesRaw = readJsonFile<Coach[]>(dataDir, 'coaches.json');
-  const roadmapsRaw = readJsonFile<Roadmap[]>(dataDir, 'roadmaps.json');
-  const sessionsRaw = readJsonFile<Session[]>(dataDir, 'sessions.json');
-  const progressRaw = readJsonFile<ProgressEntry[]>(dataDir, 'progress_logs.json');
-  const faqsRaw = readJsonFile<FaqEntry[]>(dataDir, 'faqs.json');
+  const metaRaw = readJsonFile(dataDir, 'meta.json', MetaSchema);
+  const studentsRaw = readJsonFile(dataDir, 'students.json', StudentsFileSchema);
+  const parentsRaw = readJsonFile(dataDir, 'parents.json', ParentsFileSchema);
+  const coachesRaw = readJsonFile(dataDir, 'coaches.json', CoachesFileSchema);
+  const roadmapsRaw = readJsonFile(dataDir, 'roadmaps.json', RoadmapsFileSchema);
+  const sessionsRaw = readJsonFile(dataDir, 'sessions.json', SessionsFileSchema);
+  const progressRaw = readJsonFile(dataDir, 'progress_logs.json', ProgressLogsFileSchema);
+  const faqsRaw = readJsonFile(dataDir, 'faqs.json', FaqsFileSchema);
 
   const meta: MetaData = {
     now: normalizeText(metaRaw.now),
