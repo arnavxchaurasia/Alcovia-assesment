@@ -2,7 +2,13 @@
 export default {
   packageManager: 'pnpm',
   plugins: ['@stryker-mutator/vitest-runner'],
-  reporters: ['clear-text', 'progress'],
+  reporters: ['clear-text', 'progress', 'json', 'html'],
+  jsonReporter: {
+    fileName: 'reports/mutation/mutation.json',
+  },
+  htmlReporter: {
+    fileName: 'reports/mutation/mutation.html',
+  },
   testRunner: 'vitest',
   coverageAnalysis: 'perTest',
   mutate: [

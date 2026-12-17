@@ -41,6 +41,6 @@ Inspecting `data/*.json` before coding revealed several operational data hazards
 ```bash
 pnpm lint          # oxlint: 0 warnings, 0 errors
 pnpm typecheck     # tsc --noEmit (strict, noUncheckedIndexedAccess, exactOptionalPropertyTypes)
-pnpm test          # 9 suites, 58 tests (data-layer, kernel, registry, authz-matrix, golden, sequences, edge-cases, fast-check properties)
-pnpm test:mutation # Stryker: 81.68% total (85.95% covered) across 584 mutants; authz 87.50%, get_roadmap 100%, list_sessions 90.74%
+pnpm test          # 12 suites, 67 tests (data-layer, kernel, registry, response-contract, error-mapping, throttler, authz-matrix, golden, sequences, edge-cases, fast-check properties)
+pnpm test:mutation # Stryker: 83.28% total (86.68% covered) across 586 mutants; authorization.service.ts 100.00%
 ```

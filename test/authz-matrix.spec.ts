@@ -1,6 +1,15 @@
+import { join } from 'node:path';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { AuthorizationService } from '../src/application/authz/authorization.service.js';
+import {
+  InMemoryCoachRepository,
+  InMemoryParentRepository,
+  InMemoryStudentRepository,
+} from '../src/infrastructure/data/in-memory-repos.js';
+import { loadDataset } from '../src/infrastructure/data/loader.js';
+import { SnapshotStore } from '../src/infrastructure/data/snapshot.js';
 import { escalateToCoachTool } from '../src/application/tools/escalate-to-coach.tool.js';
 import { getProgressTool } from '../src/application/tools/get-progress.tool.js';
 import { getRoadmapTool } from '../src/application/tools/get-roadmap.tool.js';
@@ -145,5 +154,28 @@ describe('Phase 4 — Authorization Matrix (Choke Point)', () => {
       .send({ caller_id: 'ST001', role: 'coach', args: {} });
     expect(r2.status).toBe(200);
     expect(r2.body.error.code).toBe('not_found');
+  });
+
+  it('AuthorizationService unit branches: unknown teen/parent/coach, empty allowed lists, and exact error messages', () => {
+    const store = new SnapshotStore(loadDataset(join(process.cwd(), 'data')));
+    const authz = new AuthorizationService(
+      new InMemoryStudentRepository(store),
+      new InMemoryParentRepository(store),
+      new InMemoryCoachRepository(store),
+    );
+
+    expect(() => authz.authenticate('ST999', 'teen')).toThrow('Caller not found.');
+    expect(() => authz.authenticate('P999', 'parent')).toThrow('Caller not found.');
+    expect(() => authz.authenticate('C99', 'coach')).toThrow('Caller not found.');
+
+    expect(authz.getAllowedStudentIds({ id: 'P999', role: 'parent' })).toEqual([]);
+    expect(authz.getAllowedStudentIds({ id: 'C999', role: 'coach' })).toEqual([]);
+
+    expect(() => authz.assertCanAccess({ id: 'ST001', role: 'teen' }, 'ST999')).toThrow(
+      'Student ST999 was not found.',
+    );
+    expect(() => authz.assertCanAccess({ id: 'ST001', role: 'teen' }, 'ST002')).toThrow(
+      'Student ST002 was not found.',
+    );
   });
 });
