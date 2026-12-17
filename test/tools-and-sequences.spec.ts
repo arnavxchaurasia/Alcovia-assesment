@@ -243,7 +243,7 @@ describe('Phases 5, 6, 7 — Edge Cases, Sequences, Adversarial & Action Log', (
       });
     expect(compactOffset.status).toBe(200);
     expect(compactOffset.body.ok).toBe(true);
-    expect(compactOffset.body.data.session.start).toBe('2026-12-28T17:30:00+0530');
+    expect(compactOffset.body.data.session.start).toBe('2026-12-28T17:30:00+05:30');
   });
 
   it('handles concurrent actions cleanly behind the mutex', async () => {

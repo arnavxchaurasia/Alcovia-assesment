@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { loadDataset } from '../src/infrastructure/data/loader.js';
-import { hasExplicitOffset } from '../src/infrastructure/data/normalizer.js';
+import { canonicalizeDatetime, hasExplicitOffset } from '../src/infrastructure/data/normalizer.js';
 import { buildIndex } from '../src/infrastructure/data/indexer.js';
 import { SnapshotStore } from '../src/infrastructure/data/snapshot.js';
 import {
@@ -88,5 +88,12 @@ describe('Phase 1 — Data layer', () => {
     expect(hasExplicitOffset('2026-12')).toBe(false);
     expect(hasExplicitOffset('2026-12-28T17:30')).toBe(false);
     expect(hasExplicitOffset('not-a-date')).toBe(false);
+  });
+
+  it('canonicalizeDatetime normalizes +0530 -> +05:30 and +05 -> +05:00 while preserving Z and +05:30', () => {
+    expect(canonicalizeDatetime('2026-12-28T17:30:00+0530')).toBe('2026-12-28T17:30:00+05:30');
+    expect(canonicalizeDatetime('2026-12-28T17:30:00+05')).toBe('2026-12-28T17:30:00+05:00');
+    expect(canonicalizeDatetime('2026-12-28T17:30:00+05:30')).toBe('2026-12-28T17:30:00+05:30');
+    expect(canonicalizeDatetime('2026-12-28T12:00:00Z')).toBe('2026-12-28T12:00:00Z');
   });
 });

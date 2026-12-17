@@ -1,6 +1,10 @@
 import { z } from 'zod';
 import { InvalidRequestError, NotFoundError } from '../../domain/errors/domain-errors.js';
-import { hasExplicitOffset, parseTimestampMs } from '../../infrastructure/data/normalizer.js';
+import {
+  canonicalizeDatetime,
+  hasExplicitOffset,
+  parseTimestampMs,
+} from '../../infrastructure/data/normalizer.js';
 import { presentSession } from './session-presenter.js';
 import { defineTool } from './tool.types.js';
 
@@ -68,7 +72,8 @@ export const rescheduleSessionTool = defineTool({
         throw new InvalidRequestError('Cannot reschedule a session that has already started or passed.');
       }
 
-      const updated = ctx.repos.sessions.updateStart(session.session_id, args.new_datetime);
+      const canonicalStart = canonicalizeDatetime(args.new_datetime);
+      const updated = ctx.repos.sessions.updateStart(session.session_id, canonicalStart);
       if (!updated) {
         throw new NotFoundError(`Session ${args.session_id.toUpperCase()} was not found.`);
       }
@@ -78,7 +83,7 @@ export const rescheduleSessionTool = defineTool({
         tool: 'reschedule_session',
         caller_id: ctx.caller.id,
         role: ctx.caller.role,
-        args: { session_id: updated.session_id, new_datetime: args.new_datetime },
+        args: { session_id: updated.session_id, new_datetime: canonicalStart },
         result_id: updated.session_id,
       });
 

@@ -27,6 +27,27 @@ export function hasExplicitOffset(raw: string): boolean {
   return /T\d{2}:\d{2}(?::\d{2})?(?:\.\d+)?(?:Z|[+-]\d{2}(?::?\d{2})?)$/.test(raw.trim());
 }
 
+/**
+ * Canonicalizes the timezone offset spelling of an ISO-8601 datetime that
+ * already passed hasExplicitOffset: ±HHMM -> ±HH:MM, ±HH -> ±HH:00, Z -> Z.
+ * Preserves wall-clock time and offset without converting zones.
+ */
+export function canonicalizeDatetime(raw: string): string {
+  const trimmed = raw.trim();
+  if (trimmed.endsWith('Z')) {
+    return trimmed;
+  }
+  const hhmm = /([+-]\d{2})(\d{2})$/.exec(trimmed);
+  if (hhmm) {
+    return `${trimmed.slice(0, hhmm.index)}${hhmm[1]}:${hhmm[2]}`;
+  }
+  const hhOnly = /([+-]\d{2})$/.exec(trimmed);
+  if (hhOnly) {
+    return `${trimmed.slice(0, hhOnly.index)}${hhOnly[1]}:00`;
+  }
+  return trimmed;
+}
+
 export function parseTimestampMs(raw: string): number | null {
   const trimmed = raw.trim();
   if (trimmed.length === 0) {
