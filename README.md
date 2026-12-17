@@ -29,7 +29,10 @@ Inspecting `data/*.json` before coding revealed several operational data hazards
 
 - **Fail-closed single authz choke point** ([ADR-001](docs/adr/ADR-001-authorization-choke-point.md)): `ToolRegistry` rejects tools without `requiredAccess` at startup and routes all student-scoped calls through `AuthorizationService.assertCanAccess`.
 - **Anti-enumeration vs accessible-but-empty** ([ADR-002](docs/adr/ADR-002-anti-enumeration.md)): nonexistent and inaccessible student/session IDs return `not_found`. Accessible-but-empty resources (`get_roadmap` for `ST015` → `{ student_id, updated_at: null, goals: [] }`, `list_sessions`, `get_progress`) return empty payloads.
-- **Explicit timezone offsets:** `reschedule_session` requires `new_datetime` to carry an explicit `Z` or `±HH:MM` offset so scheduling never depends on server local timezone.
+- **Explicit timezone offsets & canonicalization:** `reschedule_session` requires `new_datetime` to be a full ISO-8601 date-time with an explicit offset (`Z`, `±HH:MM`, `±HHMM`, `±HH`) and canonicalizes the spelling to `±HH:MM` or `Z` on write.
+- **Boundary & policy decisions:**
+  - `list_sessions` uses `start >= now` (non-cancelled) for `upcoming` and `!isUpcoming` for `past` (`upcoming ∪ past === all`); `reschedule_session` requires `start > now` and a target strictly in the future, so a session at `start === now` is viewable as upcoming but un-reschedulable.
+  - Any authenticated role may call any tool subject to **student-scope** (teens can escalate/log feedback for themselves); there is no role-level ban, so `forbidden` is reserved/mapped ([ADR-002](docs/adr/ADR-002-anti-enumeration.md)) and intentionally unused.
 - **HTTP 200 envelope contract:** All well-formed tool calls return HTTP 200; success/failure is in the envelope (`ok`). Transport failures (`413` payload too large, unmatched route `404`) are the only non-2xx responses.
 - **Non-domain error mapping:** unexpected internal errors and HTTP `429`s map to `{ ok: false, error: { code: "invalid_request", ... } }` with no stack trace, since the contract allows only four error codes.
 - **Reserved `forbidden` code:** `forbidden` is reserved for role-level bans; no current tool bans a role outright (access is student-scoped and returns `not_found` by ADR-002), so it is defined, mapped, and tested but intentionally unused.
@@ -41,6 +44,6 @@ Inspecting `data/*.json` before coding revealed several operational data hazards
 ```bash
 pnpm lint          # oxlint: 0 warnings, 0 errors
 pnpm typecheck     # tsc --noEmit (strict, noUncheckedIndexedAccess, exactOptionalPropertyTypes)
-pnpm test          # 12 suites, 67 tests (data-layer, kernel, registry, response-contract, error-mapping, throttler, authz-matrix, golden, sequences, edge-cases, fast-check properties)
-pnpm test:mutation # Stryker: 83.28% total (86.68% covered) across 586 mutants; authorization.service.ts 100.00%
+pnpm test          # 13 suites, 73 tests (data-layer, loader, kernel, registry, response-contract, error-mapping, throttler, authz-matrix, golden, sequences, edge-cases, fast-check properties)
+pnpm test:mutation # Stryker: 85.46% total (88.09% covered) across 571 mutants; authorization.service.ts 100.00%
 ```
