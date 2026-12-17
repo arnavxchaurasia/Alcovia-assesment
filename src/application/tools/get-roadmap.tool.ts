@@ -22,10 +22,11 @@ export const getRoadmapTool = defineTool({
     resolveStudentId: (_ctx, args) => args.student_id,
   },
   handler: (ctx, args) => {
-    const studentId = normalizeId(args.student_id);
-    const roadmap = ctx.repos.roadmaps.findByStudentId(studentId);
+    const canonicalId =
+      ctx.repos.students.findById(args.student_id)?.student_id ?? normalizeId(args.student_id);
+    const roadmap = ctx.repos.roadmaps.findByStudentId(canonicalId);
     if (!roadmap) {
-      return { student_id: studentId, goals: [] };
+      return { student_id: canonicalId, updated_at: null, goals: [] };
     }
     return roadmap;
   },

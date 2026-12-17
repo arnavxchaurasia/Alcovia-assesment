@@ -28,7 +28,7 @@ Inspecting `data/*.json` before coding revealed several operational data hazards
 ## Assumptions & Architecture Decisions
 
 - **Fail-closed single authz choke point** ([ADR-001](docs/adr/ADR-001-authorization-choke-point.md)): `ToolRegistry` rejects tools without `requiredAccess` at startup and routes all student-scoped calls through `AuthorizationService.assertCanAccess`.
-- **Anti-enumeration vs accessible-but-empty** ([ADR-002](docs/adr/ADR-002-anti-enumeration.md)): nonexistent and inaccessible student/session IDs return `not_found`. Accessible-but-empty resources (`get_roadmap` for `ST015`, `list_sessions`, `get_progress`) return empty payloads (`goals: []`, etc.).
+- **Anti-enumeration vs accessible-but-empty** ([ADR-002](docs/adr/ADR-002-anti-enumeration.md)): nonexistent and inaccessible student/session IDs return `not_found`. Accessible-but-empty resources (`get_roadmap` for `ST015` → `{ student_id, updated_at: null, goals: [] }`, `list_sessions`, `get_progress`) return empty payloads.
 - **Explicit timezone offsets:** `reschedule_session` requires `new_datetime` to carry an explicit `Z` or `±HH:MM` offset so scheduling never depends on server local timezone.
 - **HTTP 200 envelope contract:** All well-formed tool calls return HTTP 200; success/failure is in the envelope (`ok`). Transport failures (`413` payload too large, unmatched route `404`) are the only non-2xx responses.
 - **Non-domain error mapping:** unexpected internal errors and HTTP `429`s map to `{ ok: false, error: { code: "invalid_request", ... } }` with no stack trace, since the contract allows only four error codes.

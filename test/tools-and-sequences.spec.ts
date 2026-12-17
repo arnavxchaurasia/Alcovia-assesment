@@ -46,15 +46,16 @@ describe('Phases 5, 6, 7 — Edge Cases, Sequences, Adversarial & Action Log', (
     expect(none.body.data.students).toEqual([]);
   });
 
-  it('get_roadmap returns empty goals for ST015 (accessible, no roadmap) and not_found for inaccessible student', async () => {
+  it('get_roadmap returns empty goals with updated_at: null for ST015 (accessible, no roadmap) and not_found for inaccessible student', async () => {
     const res = await request(app.getHttpServer())
       .post('/tools/get_roadmap')
-      .send({ caller_id: 'ST015', role: 'teen', args: { student_id: 'ST015' } });
+      .send({ caller_id: 'ST015', role: 'teen', args: { student_id: 'st015' } });
     expect(res.status).toBe(200);
     expect(res.body).toEqual({
       ok: true,
       data: {
         student_id: 'ST015',
+        updated_at: null,
         goals: [],
       },
     });
