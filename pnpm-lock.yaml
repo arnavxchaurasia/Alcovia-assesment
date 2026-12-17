@@ -67,8 +67,8 @@ importers:
         specifier: ^6.0.2
         version: 6.0.3
       fast-check:
-        specifier: 5.0.0-beta.2
-        version: 5.0.0-beta.2
+        specifier: ^3.23.2
+        version: 3.23.2
       oxlint:
         specifier: ^0.16.5
         version: 0.16.12
@@ -1108,9 +1108,9 @@ packages:
     resolution: {integrity: sha512-hMQ4CX1p1izmuLYyZqLMO/qGNw10wSv9QDCPfzXfyFrOaCSSoRfqE1Kf1s5an66J5JZC62NewG+mK49jOCtQew==}
     engines: {node: '>=4'}
 
-  fast-check@5.0.0-beta.2:
-    resolution: {integrity: sha512-KAEAiYD951dozYQVovXr/qiTeMkSb/PQz9KTeLSvfgNQRRq/PqCgX9mkeuijgprpQ8haLIhD5ANyUP8dR/vt7A==}
-    engines: {node: '>=12.17.0'}
+  fast-check@3.23.2:
+    resolution: {integrity: sha512-h5+1OzzfCC3Ef7VbtKdcv7zsstUQwUDlYpUTvjeUsJAssPgLn7QzbboPtL5ro04Mq0rPOsMzl7q5hIbRs2wD1A==}
+    engines: {node: '>=8.0.0'}
 
   fast-decode-uri-component@1.0.1:
     resolution: {integrity: sha512-WKgKWg5eUxvRZGwW8FvfbaH7AXSh2cL+3j5fMGzUMCxWBJ3dV3a7Wz8y2f/uQ0e3B6WmodD3oS54jTQ9HVTIIg==}
@@ -1470,8 +1470,8 @@ packages:
     resolution: {integrity: sha512-7PiHtLll5LdnKIMw100I+8xJXR5gW2QwWYkT6iJva0bXitZKa/XMrSbdmg3r2Xnaidz9Qumd0VPaMrZlF9V9sA==}
     engines: {node: '>=0.4.0'}
 
-  pure-rand@8.4.2:
-    resolution: {integrity: sha512-vvuOGgcuPJAirlHvuQw1TrOiw7ptaIXXmIbNuiNOY6lNGJJH49PQ1Kj4nd783nPdQhQdicgOjVI2yI/9BD6/Ng==}
+  pure-rand@6.1.0:
+    resolution: {integrity: sha512-bVWawvoZoBYpp6yIoQtQXHZjmz35RSVHnUOTefl8Vcjr8snTPY1wnpSPMWekcFwbxI6gtmT7rSYPFvz71ldiOA==}
 
   qs@6.17.2:
     resolution: {integrity: sha512-bvpC1/FAyCs9N4zOou5SfKHfyzEnDadNuspMmBKFU7enxU6Mx2DMtDhXavBs2G3SC1SpyDhJkOk5InIIMMEksw==}
@@ -2864,9 +2864,9 @@ snapshots:
       iconv-lite: 0.4.24
       tmp: 0.0.33
 
-  fast-check@5.0.0-beta.2:
+  fast-check@3.23.2:
     dependencies:
-      pure-rand: 8.4.2
+      pure-rand: 6.1.0
 
   fast-decode-uri-component@1.0.1: {}
 
@@ -3205,7 +3205,7 @@ snapshots:
 
   progress@2.0.3: {}
 
-  pure-rand@8.4.2: {}
+  pure-rand@6.1.0: {}
 
   qs@6.17.2:
     dependencies:
