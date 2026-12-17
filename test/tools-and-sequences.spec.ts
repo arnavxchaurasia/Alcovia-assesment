@@ -46,12 +46,35 @@ describe('Phases 5, 6, 7 — Edge Cases, Sequences, Adversarial & Action Log', (
     expect(none.body.data.students).toEqual([]);
   });
 
-  it('get_roadmap returns not_found for ST015 who has no roadmap yet', async () => {
+  it('get_roadmap returns empty goals for ST015 (accessible, no roadmap) and not_found for inaccessible student', async () => {
     const res = await request(app.getHttpServer())
       .post('/tools/get_roadmap')
       .send({ caller_id: 'ST015', role: 'teen', args: { student_id: 'ST015' } });
-    expect(res.status).toBe(404);
-    expect(res.body.error.code).toBe('not_found');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({
+      ok: true,
+      data: {
+        student_id: 'ST015',
+        goals: [],
+      },
+    });
+
+    const denied = await request(app.getHttpServer())
+      .post('/tools/get_roadmap')
+      .send({ caller_id: 'P001', role: 'parent', args: { student_id: 'ST015' } });
+    expect(denied.status).toBe(404);
+    expect(denied.body.error.code).toBe('not_found');
+  });
+
+  it('list_sessions deduplicates duplicate session_id S057 for ST012', async () => {
+    const res = await request(app.getHttpServer())
+      .post('/tools/list_sessions')
+      .send({ caller_id: 'ST012', role: 'teen', args: { student_id: 'ST012' } });
+    expect(res.status).toBe(200);
+    const s057 = res.body.data.sessions.filter(
+      (s: { session_id: string }) => s.session_id === 'S057',
+    );
+    expect(s057).toHaveLength(1);
   });
 
   it('list_sessions handles UTC timestamps (S007 upcoming, S008 past) and excludes cancelled S009 from upcoming', async () => {
@@ -185,6 +208,30 @@ describe('Phases 5, 6, 7 — Edge Cases, Sequences, Adversarial & Action Log', (
     expect(pastTarget.body.error.code).toBe('invalid_request');
 
     expect(readFileSync(logPath, 'utf8')).toBe('');
+  });
+
+  it('reschedule_session rejects offset-less new_datetime and accepts Z-suffixed future datetime', async () => {
+    const noOffset = await request(app.getHttpServer())
+      .post('/tools/reschedule_session')
+      .send({
+        caller_id: 'ST001',
+        role: 'teen',
+        args: { session_id: 'S001', new_datetime: '2026-12-28T17:30:00' },
+      });
+    expect(noOffset.status).toBe(400);
+    expect(noOffset.body.error.code).toBe('invalid_request');
+    expect(readFileSync(logPath, 'utf8')).toBe('');
+
+    const utcFuture = await request(app.getHttpServer())
+      .post('/tools/reschedule_session')
+      .send({
+        caller_id: 'ST001',
+        role: 'teen',
+        args: { session_id: 'S001', new_datetime: '2026-12-28T12:00:00Z' },
+      });
+    expect(utcFuture.status).toBe(200);
+    expect(utcFuture.body.ok).toBe(true);
+    expect(utcFuture.body.data.session.start).toBe('2026-12-28T12:00:00Z');
   });
 
   it('handles concurrent actions cleanly behind the mutex', async () => {

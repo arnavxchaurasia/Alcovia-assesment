@@ -24,6 +24,6 @@
    - `reschedule_session`: refuses `cancelled` sessions, `completed` sessions, sessions whose `startMs <= nowMs`, and `new_datetime` that is unparseable or `<= nowMs` (`invalid_request`).
    - `reschedule_session` preserves the `session` object shape from `sample_calls.json` (`session_id`, `student_id`, `type`, `mentor_name`, `start`, `duration_min`, `status`, `summary`).
 
-5. **Ambiguity (`needs_clarification`):**
+5. **Ambiguity (`needs_clarification`) & Empty Collections:**
    - `list_students(name?)` returns all matching students in the caller's scope (never an error on 0 or multiple matches, matching `list_students` semantics).
-   - `get_roadmap` for an accessible student with no roadmap (`ST015`) returns `not_found` ("No roadmap found for student").
+   - `get_roadmap` for an accessible student with no roadmap (`ST015`) returns `{ student_id, goals: [] }`. `not_found` is reserved strictly for nonexistent or inaccessible students.

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { NotFoundError } from '../../domain/errors/domain-errors.js';
+import { normalizeId } from '../../infrastructure/data/normalizer.js';
 import { defineTool } from './tool.types.js';
 
 const GetRoadmapArgsSchema = z
@@ -15,16 +15,17 @@ const GetRoadmapArgsSchema = z
 export const getRoadmapTool = defineTool({
   name: 'get_roadmap',
   description:
-    'Retrieve the personal roadmap (goals, milestones, statuses, and due dates) for an accessible student. Errors: not_found (student does not exist, caller lacks access, or student has no roadmap yet), invalid_request (missing or malformed student_id).',
+    'Retrieve the personal roadmap (goals, milestones, statuses, and due dates) for an accessible student. Returns an empty goals array if the student is accessible but has no roadmap yet. Errors: not_found (student does not exist or caller lacks access), invalid_request (missing or malformed student_id).',
   argsSchema: GetRoadmapArgsSchema,
   requiredAccess: {
     kind: 'student_scoped',
     resolveStudentId: (_ctx, args) => args.student_id,
   },
   handler: (ctx, args) => {
-    const roadmap = ctx.repos.roadmaps.findByStudentId(args.student_id);
+    const studentId = normalizeId(args.student_id);
+    const roadmap = ctx.repos.roadmaps.findByStudentId(studentId);
     if (!roadmap) {
-      throw new NotFoundError(`No roadmap found for student ${args.student_id.toUpperCase()}.`);
+      return { student_id: studentId, goals: [] };
     }
     return roadmap;
   },

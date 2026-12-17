@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { InvalidRequestError, NotFoundError } from '../../domain/errors/domain-errors.js';
-import { parseTimestampMs } from '../../infrastructure/data/normalizer.js';
+import { hasExplicitOffset, parseTimestampMs } from '../../infrastructure/data/normalizer.js';
 import { presentSession } from './session-presenter.js';
 import { defineTool } from './tool.types.js';
 
@@ -40,6 +40,11 @@ export const rescheduleSessionTool = defineTool({
     const newMs = parseTimestampMs(args.new_datetime);
     if (newMs === null) {
       throw new InvalidRequestError('new_datetime must be a valid ISO-8601 datetime.');
+    }
+    if (!hasExplicitOffset(args.new_datetime)) {
+      throw new InvalidRequestError(
+        'new_datetime must include an explicit timezone offset (e.g. "+05:30" or "Z").',
+      );
     }
 
     const nowMs = ctx.clock.nowMs();

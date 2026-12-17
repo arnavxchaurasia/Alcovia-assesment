@@ -22,3 +22,4 @@ describe('Health (e2e)', () => {
     expect(res.body).toEqual({ status: 'ok' });
   });
 });
+

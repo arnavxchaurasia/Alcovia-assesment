@@ -33,3 +33,4 @@ const isEntrypoint =
 if (isEntrypoint) {
   void bootstrap();
 }
+

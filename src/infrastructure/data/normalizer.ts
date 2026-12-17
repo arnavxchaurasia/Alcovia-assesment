@@ -23,6 +23,10 @@ export function normalizeDateString(raw: string): string {
   return trimmed;
 }
 
+export function hasExplicitOffset(raw: string): boolean {
+  return /(?:Z|[+-]\d{2}:\d{2})$/.test(raw.trim());
+}
+
 export function parseTimestampMs(raw: string): number | null {
   const trimmed = raw.trim();
   if (trimmed.length === 0) {

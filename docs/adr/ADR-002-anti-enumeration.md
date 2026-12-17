@@ -12,3 +12,4 @@ For all student-scoped lookups and actions, both nonexistent IDs and existing-bu
 ## Consequences
 - Prevents ID enumeration across families and batches.
 - Simplifies client/model error handling (one consistent "not accessible" signal).
+- Accessible-but-empty resources (`get_roadmap`, `list_sessions`, `get_progress`) return an empty payload (`goals: []`, `sessions: []`, `entries: []`), never `not_found`, so "no data yet" is never conflated with "no access".

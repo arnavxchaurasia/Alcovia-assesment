@@ -85,6 +85,9 @@ export function buildIndex(dataset: LoadedDataset): IndexedStore {
       danglingRefs.push(`session:${sess.session_id}->student:${sess.student_id}`);
     }
     sessionById.set(sess.session_id, sess);
+  }
+
+  for (const sess of sessionById.values()) {
     const list = sessionsByStudent.get(sess.student_id) ?? [];
     list.push(sess);
     sessionsByStudent.set(sess.student_id, list);
