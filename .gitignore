@@ -1,0 +1,7 @@
+node_modules/
+dist/
+actions_log.jsonl
+.stryker-tmp/
+coverage/
+*.log
+.env

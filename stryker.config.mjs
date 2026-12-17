@@ -1,0 +1,16 @@
+/** @type {import('@stryker-mutator/api/core').PartialStrykerOptions} */
+export default {
+  packageManager: 'pnpm',
+  reporters: ['clear-text', 'progress'],
+  testRunner: 'vitest',
+  coverageAnalysis: 'perTest',
+  mutate: [
+    'src/application/authz/**/*.ts',
+    'src/application/tools/**/*.ts',
+    '!src/**/*.spec.ts',
+  ],
+  vitest: {
+    configFile: 'vitest.config.ts',
+  },
+  disableTypeChecks: '{src,test}/**/*.ts',
+};
