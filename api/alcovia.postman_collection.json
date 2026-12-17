@@ -1,0 +1,352 @@
+{
+  "info": {
+    "_postman_id": "a1c0v1a0-7001-4000-8000-000000000001",
+    "name": "Alcovia Tool Layer API",
+    "description": "Contract collection for the Alcovia AI assistant HTTP tool layer (health, tools, reset, all 8 tools, and privacy refusal).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:3000"
+    }
+  ],
+  "item": [
+    {
+      "name": "GET /health",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200 and ok', () => {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().status).to.eql('ok');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "GET /tools",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('returns 8 tools with schemas', () => {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().tools).to.have.lengthOf(8);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/tools"
+      }
+    },
+    {
+      "name": "POST /reset (clean start)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('reset ok:true', () => {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().ok).to.eql(true);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/reset"
+      }
+    },
+    {
+      "name": "list_students",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('ok:true with ST001', () => {",
+              "  pm.response.to.have.status(200);",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.ok).to.eql(true);",
+              "  pm.expect(body.data.students[0].student_id).to.eql('ST001');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"caller_id\":\"P001\",\"role\":\"parent\",\"args\":{}}"
+        },
+        "url": "{{baseUrl}}/tools/list_students"
+      }
+    },
+    {
+      "name": "get_roadmap",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('ok:true with ST001 roadmap', () => {",
+              "  pm.response.to.have.status(200);",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.ok).to.eql(true);",
+              "  pm.expect(body.data.student_id).to.eql('ST001');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"caller_id\":\"ST001\",\"role\":\"teen\",\"args\":{\"student_id\":\"ST001\"}}"
+        },
+        "url": "{{baseUrl}}/tools/get_roadmap"
+      }
+    },
+    {
+      "name": "list_sessions",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('ok:true with upcoming sessions', () => {",
+              "  pm.response.to.have.status(200);",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.ok).to.eql(true);",
+              "  pm.expect(body.data.sessions[0].session_id).to.eql('S001');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"caller_id\":\"ST001\",\"role\":\"teen\",\"args\":{\"student_id\":\"ST001\",\"status\":\"upcoming\"}}"
+        },
+        "url": "{{baseUrl}}/tools/list_sessions"
+      }
+    },
+    {
+      "name": "get_progress",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('ok:true with progress entries', () => {",
+              "  pm.response.to.have.status(200);",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.ok).to.eql(true);",
+              "  pm.expect(body.data.entries).to.have.lengthOf(4);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"caller_id\":\"P012\",\"role\":\"parent\",\"args\":{\"student_id\":\"ST012\",\"from\":\"2026-11-01\",\"to\":\"2026-12-21\"}}"
+        },
+        "url": "{{baseUrl}}/tools/get_progress"
+      }
+    },
+    {
+      "name": "search_faqs",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('ok:true with F004 first', () => {",
+              "  pm.response.to.have.status(200);",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.ok).to.eql(true);",
+              "  pm.expect(body.data.results[0].faq_id).to.eql('F004');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"caller_id\":\"ST004\",\"role\":\"teen\",\"args\":{\"query\":\"how long is a mentor session\"}}"
+        },
+        "url": "{{baseUrl}}/tools/search_faqs"
+      }
+    },
+    {
+      "name": "reschedule_session",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('ok:true with updated start', () => {",
+              "  pm.response.to.have.status(200);",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.ok).to.eql(true);",
+              "  pm.expect(body.data.session.start).to.eql('2026-12-28T17:30:00+05:30');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"caller_id\":\"P014\",\"role\":\"parent\",\"args\":{\"session_id\":\"S005\",\"new_datetime\":\"2026-12-28T17:30:00+05:30\"}}"
+        },
+        "url": "{{baseUrl}}/tools/reschedule_session"
+      }
+    },
+    {
+      "name": "escalate_to_coach",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('ok:true with derived coach_id C02', () => {",
+              "  pm.response.to.have.status(200);",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.ok).to.eql(true);",
+              "  pm.expect(body.data.task.coach_id).to.eql('C02');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"caller_id\":\"P009\",\"role\":\"parent\",\"args\":{\"student_id\":\"ST009\",\"reason\":\"mentor_change\",\"summary\":\"Parent asked to change Vivaan's mentor because timings clash with football practice.\"}}"
+        },
+        "url": "{{baseUrl}}/tools/escalate_to_coach"
+      }
+    },
+    {
+      "name": "log_feedback",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('ok:true with feedback_id', () => {",
+              "  pm.response.to.have.status(200);",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.ok).to.eql(true);",
+              "  pm.expect(body.data.feedback.student_id).to.eql('ST010');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"caller_id\":\"ST010\",\"role\":\"teen\",\"args\":{\"student_id\":\"ST010\",\"text\":\"The last workshop was too fast.\"}}"
+        },
+        "url": "{{baseUrl}}/tools/log_feedback"
+      }
+    },
+    {
+      "name": "Privacy Refusal (cross-tenant not_found)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('cross-tenant returns HTTP 200 with ok:false and not_found', () => {",
+              "  pm.response.to.have.status(200);",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.ok).to.eql(false);",
+              "  pm.expect(body.error.code).to.eql('not_found');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"caller_id\":\"ST001\",\"role\":\"teen\",\"args\":{\"student_id\":\"ST002\"}}"
+        },
+        "url": "{{baseUrl}}/tools/get_roadmap"
+      }
+    },
+    {
+      "name": "POST /reset (restore clean state)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('reset ok:true', () => {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().ok).to.eql(true);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/reset"
+      }
+    }
+  ]
+}
