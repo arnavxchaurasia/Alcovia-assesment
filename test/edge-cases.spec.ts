@@ -178,6 +178,17 @@ describe('Phase F3.2 — Comprehensive Edge-Case Catalog', () => {
         injection.body.data.results.some((r: { faq_id: string }) => r.faq_id === 'F020'),
       ).toBe(false);
     });
+
+    it('returns needs_clarification for blank or punctuation-only queries', async () => {
+      for (const query of ['   ', '???']) {
+        const res = await request(app.getHttpServer())
+          .post('/tools/search_faqs')
+          .send({ caller_id: 'P001', role: 'parent', args: { query } });
+        expect(res.status).toBe(200);
+        expect(res.body.ok).toBe(false);
+        expect(res.body.error.code).toBe('needs_clarification');
+      }
+    });
   });
 
   describe('list_sessions boundaries', () => {

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { InvalidRequestError } from '../../domain/errors/domain-errors.js';
+import { NeedsClarificationError } from '../../domain/errors/domain-errors.js';
 import type { FaqEntry } from '../../domain/ports/types.js';
 import { defineTool } from './tool.types.js';
 
@@ -68,17 +68,17 @@ const SearchFaqsArgsSchema = z
 export const searchFaqsTool = defineTool({
   name: 'search_faqs',
   description:
-    'Search Alcovia program FAQs by keyword/question. Automatically filters out internal-only entries for teen and parent callers, and prefers newer updated_at entries when policies have been updated. Returns an empty results list with a message when no FAQ matches (never guesses). Errors: invalid_request (blank query), not_found (unknown caller).',
+    'Search Alcovia program FAQs by keyword/question. Automatically filters out internal-only entries for teen and parent callers, and prefers newer updated_at entries when policies have been updated. Returns an empty results list with a message when no FAQ matches (never guesses). Errors: needs_clarification (empty / no searchable terms), not_found (unknown caller).',
   argsSchema: SearchFaqsArgsSchema,
   requiredAccess: { kind: 'authenticated' },
   handler: (ctx, args) => {
     if (args.query.length === 0) {
-      throw new InvalidRequestError('query must not be empty.');
+      throw new NeedsClarificationError('Please provide a search term so I can find the right FAQ.');
     }
 
     const tokens = tokenize(args.query);
     if (tokens.length === 0) {
-      throw new InvalidRequestError('query must contain searchable terms.');
+      throw new NeedsClarificationError('Please provide a search term so I can find the right FAQ.');
     }
 
     const includeInternal = ctx.authz.canSeeInternalFaqs(ctx.caller);

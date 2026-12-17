@@ -143,7 +143,7 @@ describe('Phases 5, 6, 7 — Edge Cases, Sequences, Adversarial & Action Log', (
       .post('/tools/search_faqs')
       .send({ caller_id: 'P001', role: 'parent', args: { query: '   ' } });
     expect(blank.status).toBe(200);
-    expect(blank.body.error.code).toBe('invalid_request');
+    expect(blank.body.error.code).toBe('needs_clarification');
   });
 
   it('sequence: reschedule_session -> list_sessions reflects new time -> action log -> /reset restores', async () => {
