@@ -9,6 +9,7 @@
     "start": "pnpm build && node dist/main.js",
     "dev": "tsx watch src/main.ts",
     "lint": "oxlint src test",
+    "perf": "k6 run perf/load.k6.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:api": "newman run api/alcovia.postman_collection.json --env-var baseUrl=http://127.0.0.1:3000",
