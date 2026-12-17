@@ -265,6 +265,39 @@ describe('Phase F3.2 — Comprehensive Edge-Case Catalog', () => {
       expect(up.sessions).toHaveLength(1);
       expect(past.sessions).toHaveLength(0);
     });
+
+    it('partitions ST004 sessions totally: upcoming ∪ past === all and upcoming ∩ past === ∅ (cancelled S009 in past)', async () => {
+      const [allRes, upRes, pastRes] = await Promise.all([
+        request(app.getHttpServer())
+          .post('/tools/list_sessions')
+          .send({ caller_id: 'ST004', role: 'teen', args: { student_id: 'ST004' } }),
+        request(app.getHttpServer())
+          .post('/tools/list_sessions')
+          .send({
+            caller_id: 'ST004',
+            role: 'teen',
+            args: { student_id: 'ST004', status: 'upcoming' },
+          }),
+        request(app.getHttpServer())
+          .post('/tools/list_sessions')
+          .send({ caller_id: 'ST004', role: 'teen', args: { student_id: 'ST004', status: 'past' } }),
+      ]);
+
+      const allIds = new Set(
+        (allRes.body.data.sessions as Array<{ session_id: string }>).map((s) => s.session_id),
+      );
+      const upIds = new Set(
+        (upRes.body.data.sessions as Array<{ session_id: string }>).map((s) => s.session_id),
+      );
+      const pastIds = new Set(
+        (pastRes.body.data.sessions as Array<{ session_id: string }>).map((s) => s.session_id),
+      );
+
+      expect(upIds.has('S009')).toBe(false);
+      expect(pastIds.has('S009')).toBe(true);
+      expect(new Set([...upIds, ...pastIds])).toEqual(allIds);
+      expect([...upIds].filter((id) => pastIds.has(id))).toEqual([]);
+    });
   });
 
   describe('Protocol, envelope & reset determinism', () => {

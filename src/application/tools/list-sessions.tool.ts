@@ -14,7 +14,7 @@ const ListSessionsArgsSchema = z
       .enum(['upcoming', 'past'])
       .optional()
       .describe(
-        'Optional filter: "upcoming" for non-cancelled sessions at or after now, "past" for sessions before now. Omit to return all sessions.',
+        'Optional filter: "upcoming" for non-cancelled sessions at or after now, "past" for everything else (before now or cancelled). Omit to return all sessions.',
       ),
   })
   .strict();
@@ -22,7 +22,7 @@ const ListSessionsArgsSchema = z
 export const listSessionsTool = defineTool({
   name: 'list_sessions',
   description:
-    'List mentor sessions for an accessible student, sorted earliest-first by start time. Filter with status="upcoming" or status="past", or omit status for all sessions. Errors: not_found (student missing or inaccessible), invalid_request (invalid status or args).',
+    'List mentor sessions for an accessible student, sorted earliest-first by start time. Filter with status="upcoming" (non-cancelled sessions at/after now) or status="past" (everything else: before now plus cancelled), or omit status for all sessions. Errors: not_found (student missing or inaccessible), invalid_request (invalid status or args).',
   argsSchema: ListSessionsArgsSchema,
   requiredAccess: {
     kind: 'student_scoped',
@@ -34,14 +34,16 @@ export const listSessionsTool = defineTool({
 
     const filtered = all.filter((s) => {
       const startMs = parseTimestampMs(s.start);
+      // Unparseable start timestamps are excluded in all branches
       if (startMs === null) {
         return false;
       }
+      const isUpcoming = startMs >= nowMs && s.status !== 'cancelled';
       if (args.status === 'upcoming') {
-        return startMs >= nowMs && s.status !== 'cancelled';
+        return isUpcoming;
       }
       if (args.status === 'past') {
-        return startMs < nowMs;
+        return !isUpcoming;
       }
       return true;
     });
