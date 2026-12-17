@@ -25,6 +25,7 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
+      - run: pnpm test:e2e
       - run: pnpm build
       - name: Mutation testing (non-blocking)
         if: matrix.node-version == 20

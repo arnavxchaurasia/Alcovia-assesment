@@ -11,6 +11,7 @@
     "lint": "oxlint src test",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:e2e": "pnpm build && node test/e2e/blackbox.e2e.mjs",
     "test:watch": "vitest",
     "test:cov": "vitest run --coverage",
     "test:mutation": "stryker run"
