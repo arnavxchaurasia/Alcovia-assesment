@@ -6,4 +6,5 @@ reports/
 coverage/
 *.log
 .env
+WORKORDER*.md
 
