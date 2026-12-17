@@ -43,7 +43,7 @@ export const rescheduleSessionTool = defineTool({
     }
     if (!hasExplicitOffset(args.new_datetime)) {
       throw new InvalidRequestError(
-        'new_datetime must include an explicit timezone offset (e.g. "+05:30" or "Z").',
+        'new_datetime must be a full ISO-8601 date-time with an explicit timezone offset (e.g. "+05:30" or "Z").',
       );
     }
 

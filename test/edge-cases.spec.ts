@@ -111,6 +111,29 @@ describe('Phase F3.2 — Comprehensive Edge-Case Catalog', () => {
       expect(res.body.error.code).toBe('invalid_request');
       expect(readFileSync(logPath, 'utf8')).toBe('');
     });
+
+    it('rejects bare date new_datetime ("2026-12-28") and leaves S001 unchanged', async () => {
+      const res = await request(app.getHttpServer())
+        .post('/tools/reschedule_session')
+        .send({
+          caller_id: 'ST001',
+          role: 'teen',
+          args: { session_id: 'S001', new_datetime: '2026-12-28' },
+        });
+      expect(res.status).toBe(200);
+      expect(res.body.ok).toBe(false);
+      expect(res.body.error.code).toBe('invalid_request');
+      expect(res.body.error.message).toMatch(/date-time/i);
+      expect(readFileSync(logPath, 'utf8')).toBe('');
+
+      const listRes = await request(app.getHttpServer())
+        .post('/tools/list_sessions')
+        .send({ caller_id: 'ST001', role: 'teen', args: { student_id: 'ST001', status: 'upcoming' } });
+      const s001 = listRes.body.data.sessions.find(
+        (s: { session_id: string }) => s.session_id === 'S001',
+      );
+      expect(s001.start).toBe('2026-12-22T18:00:00+05:30');
+    });
   });
 
   describe('get_progress', () => {

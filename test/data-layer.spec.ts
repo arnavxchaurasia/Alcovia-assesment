@@ -77,11 +77,16 @@ describe('Phase 1 — Data layer', () => {
     expect(progressRepo.findByStudentId('ST015')).toEqual([]);
   });
 
-  it('hasExplicitOffset accepts Z, +05:30, +0530, and +05 and rejects offset-less timestamps', () => {
+  it('hasExplicitOffset requires a full date-time with explicit offset (Z, +05:30, +0530, +05)', () => {
     expect(hasExplicitOffset('2026-12-28T17:30:00Z')).toBe(true);
     expect(hasExplicitOffset('2026-12-28T17:30:00+05:30')).toBe(true);
     expect(hasExplicitOffset('2026-12-28T17:30:00+0530')).toBe(true);
     expect(hasExplicitOffset('2026-12-28T17:30:00+05')).toBe(true);
+    expect(hasExplicitOffset('2026-12-28T17:30+05:30')).toBe(true);
     expect(hasExplicitOffset('2026-12-28T17:30:00')).toBe(false);
+    expect(hasExplicitOffset('2026-12-28')).toBe(false);
+    expect(hasExplicitOffset('2026-12')).toBe(false);
+    expect(hasExplicitOffset('2026-12-28T17:30')).toBe(false);
+    expect(hasExplicitOffset('not-a-date')).toBe(false);
   });
 });
