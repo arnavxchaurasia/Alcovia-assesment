@@ -4,6 +4,7 @@
   "description": "Production-grade HTTP tool layer for the Alcovia AI assistant",
   "private": true,
   "license": "MIT",
+  "packageManager": "pnpm@10.34.10",
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "start": "pnpm build && node dist/main.js",
