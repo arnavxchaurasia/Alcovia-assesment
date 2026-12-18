@@ -1,0 +1,17 @@
+# Render Blueprint — deploy the Alcovia tool layer as a Docker web service.
+# Usage: push this file, then on Render: New > Blueprint > connect this repo.
+# Render injects PORT automatically; the app reads process.env.PORT and binds 0.0.0.0.
+services:
+  - type: web
+    name: alcovia-tool-layer
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: LOG_DIR
+        value: /tmp

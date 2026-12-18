@@ -1,0 +1,26 @@
+# Reinstalled / rebuilt inside the image
+node_modules
+dist
+
+# VCS / CI
+.git
+.github
+
+# Tests, docs, tooling not needed at runtime
+test
+docs
+api
+perf
+reports
+.stryker-tmp
+coverage
+vitest.config.ts
+stryker.config.mjs
+
+# Local artifacts / internal notes
+actions_log.jsonl
+*.log
+WORKORDER*.md
+*.xlsx
+*.bat
+.DS_Store
